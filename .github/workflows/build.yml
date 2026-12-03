@@ -1,0 +1,32 @@
+name: Build Riot All-in-One EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install PS2EXE
+        shell: powershell
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name ps2exe -Scope CurrentUser -Force -AllowClobber
+      - name: Build Windows executable
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Invoke-PS2EXE -inputFile ".\RiotAllInOne.ps1" -outputFile ".\dist\RiotAllInOne.exe" -noConsole -title "Riot All-in-One Creator"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Riot-All-in-One-Windows
+          path: dist/RiotAllInOne.exe
+          if-no-files-found: error
